@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>解剖智学官 · 断层解剖智能学习平台</title>
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<div class="app">
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🧠</div>
+      <div class="brand-text">
+        <h1>解剖智学官</h1>
+        <p>断层解剖智能学习平台 v2.5</p>
+      </div>
+    </div>
+    <nav class="main-nav">
+      <button class="nav-btn active" data-tab="chat">💬 AI 智学</button>
+      <button class="nav-btn" data-tab="atlas">📚 全书图谱 · 指认</button>
+      <button class="nav-btn" data-tab="exam">🔥 期末佛脚</button>
+    </nav>
+    <button id="api-setting-btn" class="api-setting-btn" title="配置 AI 对话接口">⚙ API 设置</button>
+  </header>
+
+  <!-- 主内容 -->
+  <main class="content">
+    <!-- ============ AI 智学 ============ -->
+    <section id="tab-chat" class="tab-panel active">
+      <div class="chat-layout">
+        <div class="chat-side">
+          <div class="card tips-card">
+            <h3>💡 你可以这样问</h3>
+            <ul>
+              <li>「讲解主动脉弓的断层层面」</li>
+              <li>「头颈部常用基线有哪些」</li>
+              <li>「什么是半卵圆中心？」</li>
+              <li>「帮我出5道知识题练练」</li>
+              <li>「随机指认一张图谱」</li>
+              <li>「30分钟急救冲刺」</li>
+            </ul>
+          </div>
+          <div class="card status-card">
+            <h3>📊 学习数据</h3>
+            <div class="stat-grid">
+              <div class="stat"><b>399</b><span>教材图谱</span></div>
+              <div class="stat"><b>151</b><span>知识/识图题</span></div>
+              <div class="stat"><b>81</b><span>名词与简答</span></div>
+              <div class="stat"><b>258</b><span>指认考点</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-main">
+          <div id="chat-messages" class="chat-messages">
+            <div class="msg bot">
+              <div class="avatar">🤖</div>
+              <div class="bubble">
+                <p>你好！我是《解剖智学官》的 AI 助教 👋</p>
+                <p>我掌握了完整的断层解剖知识库、399 幅教材图谱与 151 道题库。你可以向我提问、要求讲解图谱、刷题训练或制定冲刺计划。</p>
+                <p><em>试试输入：</em>「讲一讲脑干在断层上如何定位」或「开一场模拟考试」</p>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-bar">
+            <textarea id="chat-input" rows="1" placeholder="输入你的问题，Enter 发送，Shift+Enter 换行…"></textarea>
+            <button id="chat-send" class="primary-btn">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 全书图谱 · 指认 ============ -->
+    <section id="tab-atlas" class="tab-panel">
+      <div class="atlas-layout">
+        <aside class="atlas-list-panel card">
+          <div class="panel-head">
+            <h3>📚 图谱库</h3>
+            <input id="atlas-search" type="text" placeholder="搜索图谱：编号 / 名称 / 页码…">
+          </div>
+          <div class="atlas-filter">
+            <button class="chip active" data-ch="all">全部 <span class="cnt" id="chip-all-cnt"></span></button>
+            <button class="chip" data-ch="1">头部 <span class="cnt" id="chip-1-cnt"></span></button>
+            <button class="chip" data-ch="2">颈部 <span class="cnt" id="chip-2-cnt"></span></button>
+            <button class="chip" data-ch="3">胸部 <span class="cnt" id="chip-3-cnt"></span></button>
+            <button class="chip" data-ch="4">腹部 <span class="cnt" id="chip-4-cnt"></span></button>
+            <button class="chip" data-ch="5">盆部 <span class="cnt" id="chip-5-cnt"></span></button>
+            <button class="chip" data-ch="6">上肢 <span class="cnt" id="chip-6-cnt"></span></button>
+            <button class="chip" data-ch="7">下肢 <span class="cnt" id="chip-7-cnt"></span></button>
+            <button class="chip" data-ch="8">其他 <span class="cnt" id="chip-8-cnt"></span></button>
+            <button class="chip chip-spot" data-ch="spot" id="chip-spot">🎯 指认专区 <span class="cnt" id="chip-spot-cnt"></span></button>
+          </div>
+          <div id="atlas-list" class="atlas-list"></div>
+        </aside>
+        <div class="atlas-main card">
+          <div class="atlas-toolbar">
+            <div class="atlas-title">
+              <h3 id="atlas-title">选择左侧图谱开始学习</h3>
+              <span id="atlas-sub" class="sub"></span>
+            </div>
+            <div class="toolbar-btns">
+              <button id="spot-prev" class="ghost-btn">⬅ 上一张</button>
+              <button id="spot-mode" class="ghost-btn highlight">🎯 指认模式</button>
+              <button id="spot-random" class="ghost-btn">🎲 随机一张</button>
+              <button id="spot-next" class="ghost-btn">下一张 ➡</button>
+            </div>
+          </div>
+          <div class="atlas-viewport" id="atlas-viewport">
+            <img id="atlas-img" alt="断层图谱" style="display:none">
+            <div id="spot-overlay" class="spot-overlay" style="display:none"></div>
+            <div id="spot-panel" class="spot-panel" style="display:none">
+              <div class="spot-head">
+                <b>🎯 编号指认</b>
+                <button id="spot-toggle-answers" class="mini-btn">显示答案</button>
+              </div>
+              <div class="spot-hint-line">看图上的编号，在输入框里填写对应的解剖结构名，回车或点「显示答案」核对</div>
+              <div id="spot-answers" class="spot-answers"></div>
+              <div class="spot-actions">
+                <button id="spot-check" class="mini-btn primary-mini">🎲 随机考一考</button>
+                <button id="spot-hint" class="mini-btn">💡 隐藏/显示编号</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 期末佛脚 ============ -->
+    <section id="tab-exam" class="tab-panel">
+      <div class="exam-layout">
+        <aside class="exam-nav card">
+          <h3>🔥 期末佛脚</h3>
+          <button class="exam-nav-btn active" data-sub="mc">📝 知识题 <span class="badge" id="mc-badge"></span></button>
+          <button class="exam-nav-btn" data-sub="figure">🖼️ 识图题 <span class="badge" id="figure-badge"></span></button>
+          <button class="exam-nav-btn" data-sub="term">📖 名词解释 <span class="badge" id="term-badge"></span></button>
+          <button class="exam-nav-btn" data-sub="short">✍️ 简答题 <span class="badge" id="short-badge"></span></button>
+          <button class="exam-nav-btn" data-sub="mock">🎓 模拟考试 <span class="badge">20题</span></button>
+          <button class="exam-nav-btn" data-sub="cram">⚡ 30分钟急救</button>
+          <div class="exam-progress">
+            <div class="progress-label">今日刷题进度</div>
+            <div class="progress-bar"><div id="exam-progress-fill" class="progress-fill" style="width:0%"></div></div>
+            <span id="exam-progress-text">0 / 200</span>
+          </div>
+        </aside>
+        <div class="exam-main">
+          <!-- 知识题 -->
+          <div id="sub-mc" class="sub-panel active">
+            <div class="sub-toolbar">
+              <div class="filter-group">
+                <button class="chip active" data-f="all">全部</button>
+                <button class="chip" data-f="头">头部</button>
+                <button class="chip" data-f="颈">颈部</button>
+                <button class="chip" data-f="胸">胸部</button>
+                <button class="chip" data-f="腹">腹部</button>
+                <button class="chip" data-f="盆">盆部</button>
+              </div>
+              <div class="toolbar-right">
+                <span id="mc-status" class="status-text"></span>
+                <button id="mc-random" class="ghost-btn">🎲 随机一题</button>
+                <button id="mc-reset" class="ghost-btn">↺ 重置进度</button>
+              </div>
+            </div>
+            <div id="mc-body" class="quiz-body"></div>
+          </div>
+
+          <!-- 识图题 -->
+          <div id="sub-figure" class="sub-panel">
+            <div class="sub-toolbar">
+              <div class="filter-group">
+                <button class="chip active" data-fig="level">层面识别</button>
+                <button class="chip" data-fig="pt">编号指认</button>
+              </div>
+              <div class="toolbar-right">
+                <span id="fig-status" class="status-text"></span>
+                <button id="fig-random" class="ghost-btn">🎲 随机一题</button>
+                <button id="fig-reset" class="ghost-btn">↺ 重置进度</button>
+              </div>
+            </div>
+            <div id="figure-body" class="quiz-body"></div>
+          </div>
+
+          <!-- 名词解释 -->
+          <div id="sub-term" class="sub-panel">
+            <div class="sub-toolbar">
+              <div class="filter-group">
+                <button class="chip active" data-tf="all">全部</button>
+                <button class="chip" data-tf="头">头部</button>
+                <button class="chip" data-tf="颈">颈部</button>
+                <button class="chip" data-tf="胸">胸部</button>
+                <button class="chip" data-tf="腹">腹部</button>
+                <button class="chip" data-tf="盆">盆部</button>
+              </div>
+              <div class="toolbar-right">
+                <span id="term-status" class="status-text"></span>
+                <button id="term-flip-all" class="ghost-btn">👁 全部展开</button>
+              </div>
+            </div>
+            <div id="term-body" class="term-grid"></div>
+          </div>
+
+          <!-- 简答题 -->
+          <div id="sub-short" class="sub-panel">
+            <div class="sub-toolbar">
+              <div class="filter-group">
+                <button class="chip active" data-sf="all">全部</button>
+                <button class="chip" data-sf="头">头部</button>
+                <button class="chip" data-sf="颈">颈部</button>
+                <button class="chip" data-sf="胸">胸部</button>
+                <button class="chip" data-sf="腹">腹部</button>
+                <button class="chip" data-sf="盆">盆部</button>
+              </div>
+              <div class="toolbar-right">
+                <span id="short-status" class="status-text"></span>
+                <button id="short-unfold" class="ghost-btn">👁 全部展开</button>
+              </div>
+            </div>
+            <div id="short-body" class="short-list"></div>
+          </div>
+
+          <!-- 模拟考试 -->
+          <div id="sub-mock" class="sub-panel">
+            <div id="mock-home" class="mock-home card">
+              <h3>🎓 期末模拟考试</h3>
+              <p>随机抽取 <b>20 道题</b>（15 知识题 + 3 层面识图 + 2 编号指认），交卷后即时评分并给出详解。</p>
+              <ul class="mock-rules">
+                <li>每题 5 分，满分 100 分</li>
+                <li>交卷前可返回修改答案</li>
+                <li>完成后展示解析与错题回顾</li>
+              </ul>
+              <button id="mock-start" class="primary-btn big">🚀 开始模拟考试</button>
+            </div>
+            <div id="mock-body" class="mock-body" style="display:none"></div>
+            <div id="mock-result" class="mock-result card" style="display:none"></div>
+          </div>
+
+          <!-- 30分钟急救 -->
+          <div id="sub-cram" class="sub-panel">
+            <div id="cram-body" class="cram-body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+
+<!-- API 设置弹窗（自备 Key 模式，不消耗部署者额度） -->
+<div id="api-modal" class="api-modal" style="display:none">
+  <div class="api-modal-box">
+    <h3>⚙ API 设置（AI 智学对话）</h3>
+    <p class="api-hint">AI 问答默认<b>使用你自己填写的接口与 Key</b>，<b>不会消耗平台/部署者的额度</b>。只需填写任意 OpenAI 兼容接口：</p>
+    <label>Base URL <input id="api-base" type="text" placeholder="https://api.openai.com/v1"></label>
+    <label>API Key <input id="api-key" type="password" placeholder="你的 API Key（仅保存在本机浏览器）"></label>
+    <label>模型名 <input id="api-model" type="text" placeholder="如 gpt-4o-mini / doubao-seed-2-0-lite"></label>
+    <div class="api-modal-btns">
+      <button id="api-save" class="primary-btn">保存</button>
+      <button id="api-close" class="ghost-btn">取消</button>
+    </div>
+  </div>
+</div>
+
+<script src="/web/app.js"></script>
+</body>
+</html>
